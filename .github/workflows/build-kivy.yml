@@ -1,0 +1,35 @@
+name: Build Kivy EXE and APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-windows-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build EXE with PyInstaller
+        run: |
+          pip install kivy==2.3.0 requests certifi pyinstaller
+          pyinstaller --onefile --windowed --name "iChat" main.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iChat-Kivy-Windows-EXE
+          path: dist/iChat.exe
+
+  build-android-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build APK with Buildozer
+        uses: ArtemSBulgakov/buildozer-action@v1
+        with:
+          command: buildozer android debug
+          buildozer_version: stable
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iChat-Kivy-Android-APK
+          path: bin/*.apk
